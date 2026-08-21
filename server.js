@@ -4,41 +4,39 @@ const port = 3000;
 const cors = require("cors");
 const OpenAI = require("openai");
 
-require("dotenv").config();
-
-const client = new OpenAI({
-  apiKey:
-    process.env.open_api_key,
-  baseURL:
-    "https://openrouter.ai/api/v1",
-});
-
+require('dotenv').config();
 app.use(express.json());
 app.use(cors());
 
-app.post('/chat', async (req, res) => {
-  console.log('Chat route hit');
-  console.log(req.body);
-  try {
-    const completion = await
-      client.chat.completions.create({
-        model: "openai/gpt-oss-20b:free",
-        messages: [
-          {
-            role: "user",
-            content: req.body.message,
-          },
-        ],
-      });
 
-    const reply = completion.choices[0].message.content
-      ;
-    console.log(reply);
-    res.send(reply);
-  } catch (err) {
-    console.log(err);
-    res.send("Error");
-  }
+
+
+
+app.post('/chat', async (req, res) => {
+  const response = req.body.message
+  console.log('Chat route hit');
+  console.log(response);
+
+  const reply = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.open_api_key}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model: 'openai/gpt-oss-20b:free',
+      messages: [
+        {
+          role: 'user',
+          content: response
+        }
+      ]
+    })
+
+
+  })
+  const Aisays = await reply.json();
+  res.json(Aisays.choices[0].message.content);
 });
 
 
@@ -47,4 +45,3 @@ app.listen(port, () => {
 });
 
 // console.log(process.env.my_gemini_key);
-

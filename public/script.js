@@ -1,34 +1,50 @@
+// JavaScript for Ai-chat agent//
+
 const input = document.querySelector("input");
-const button = document.querySelector(".sendb");
-const chatBox = document.getElementById("chat-box");
+const button = document.querySelector("#sendb");
+const chatbox = document.querySelector(".reply-box");
+const aibox = document.querySelector(".ai-reply");
+const userbox = document.querySelector(".user-reply");
 
-button.addEventListener("click", async() => {
+async function process() {
     const message = input.value;
-
-    console.log(message);
-
-    const div = document.createElement("div");
-    chatBox.innerHTML += `You: ${message}`;
-
-    div.innerText = "AI: Thinking...";
-    chatBox.appendChild(div);
+    if (message.trim() === "") {
+        return;
+    }
     input.value = "";
+    console.log(message);
+    const div = document.createElement("div")
+    div.className = "user-reply";
 
-    const response = await
-    fetch("http://localhost:3000/chat", {
+    chatbox.appendChild(div);
+
+    div.innerText = 'You: ' + message;
+
+    const aidiv = document.createElement("div")
+    aidiv.className = "ai-reply";
+    chatbox.appendChild(aidiv);
+    aidiv.innerText = 'AI: ' + "Thinking...";
+
+    const response = await fetch("http://localhost:3000/chat", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
         },
         body: JSON.stringify({
             message: message
-
         })
-    });
-    const reply = await response.text();
+    })
+    const data = await response.json();
+    aidiv.innerText = 'AI: ' + data;
+    console.log(data);
+};
 
-    div.innerText = "AI: " + reply;
+button.addEventListener("click", () => {
+    process();
 });
 
-
-
+input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+        process();
+    }
+});
